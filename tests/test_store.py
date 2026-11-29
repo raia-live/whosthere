@@ -111,3 +111,9 @@ class TestTheEventShape:
         assert set(e) == {"event_id", "space", "from", "to", "kind", "text", "thread", "meta", "created_at"}
         assert e["created_at"].endswith("Z")
         assert e["meta"] == {"k": 1}
+
+
+def test_members_of_lists_names_in_sorted_order(store: Store) -> None:
+    store.join("room", "zoe")
+    store.join("room", "alice")
+    assert store.members_of("room") == ["alice", "zoe"]
