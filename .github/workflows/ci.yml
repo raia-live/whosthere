@@ -11,6 +11,26 @@ jobs:
     strategy:
       matrix:
         python: ["3.10", "3.12", "3.13"]
+    # tests/test_services.py checks what a relay shared by several processes
+    # would lean on, against a real Postgres and a real Redis. It is skipped
+    # where the two addresses below are not set.
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: whosthere
+        ports:
+          - 5432:5432
+        options: --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:7
+        ports:
+          - 6379:6379
+        options: --health-cmd "redis-cli ping" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      WHOSTHERE_TEST_POSTGRES_URL: postgresql://postgres:postgres@localhost:5432/whosthere
+      WHOSTHERE_TEST_REDIS_URL: redis://localhost:6379/0
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
