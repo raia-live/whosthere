@@ -75,3 +75,9 @@ def test_help_exits_zero(capsys):
     out = capsys.readouterr().out
     assert "knock" in out
     assert "wait" in out
+
+
+def test_peek_help_exits_zero(capsys):
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["peek", "--help"])
+    assert exc.value.code == 0
