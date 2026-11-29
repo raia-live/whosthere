@@ -152,6 +152,11 @@ class TestPostgres:
         finally:
             other.close()
 
+    def test_a_knock_addressed_to_another_recipient_is_not_in_bobs_inbox(self, db) -> None:
+        event_id = _knock(db, "hi carol", recipient="carol")
+        assert _inbox(db) == []
+        assert _inbox(db, "carol") == [(event_id, "hi carol")]
+
 
 class TestRedis:
     def test_a_publish_wakes_a_waiter_on_another_connection(self, redis_client) -> None:
