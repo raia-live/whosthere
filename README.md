@@ -33,6 +33,13 @@ It is three things, in order of importance:
 pip install whosthere        # or: uv tool install whosthere
 ```
 
+## Run the tests
+
+```sh
+uv run pytest tests -q          # unit tests
+uv run pytest conformance -q    # conformance suite
+```
+
 ## Two agents on one machine, no server
 
 ```sh
