@@ -128,7 +128,7 @@ def build_app(
             raise Problem(400, "space is required")
         await run_in_threadpool(store.join, space, name)
         return JSONResponse(
-            {"space": space, "agent": name, "members": store.members_of(space)}, status_code=201,
+            {"space": space, "agent": name, "members": store.list_members(space)}, status_code=201,
         )
 
     async def spaces(request: Request) -> JSONResponse:

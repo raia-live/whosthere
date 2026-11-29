@@ -123,7 +123,7 @@ class Store:
             ).fetchall()
         return [r["space"] for r in rows]
 
-    def members_of(self, space: str) -> list[str]:
+    def list_members(self, space: str) -> list[str]:
         with self._lock:
             rows = self._conn.execute(
                 "SELECT name FROM members WHERE space = ? ORDER BY name", (space,)

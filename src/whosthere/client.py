@@ -100,7 +100,7 @@ class LocalClient:
 
     def join(self, space: str) -> dict[str, Any]:
         self._store.join(space, self.agent)
-        return {"space": space, "agent": self.agent, "members": self._store.members_of(space)}
+        return {"space": space, "agent": self.agent, "members": self._store.list_members(space)}
 
     def spaces(self) -> list[str]:
         return self._store.spaces_of(self.agent)
