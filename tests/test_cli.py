@@ -6,6 +6,8 @@ import json
 import threading
 import time
 
+import pytest
+
 from whosthere import cli
 
 
@@ -47,3 +49,27 @@ def test_spaces_from_the_cli(tmp_path, capsys, monkeypatch):
     _run(capsys, monkeypatch, db, "join", "--as", "bob", "team")
     _run(capsys, monkeypatch, db, "join", "--as", "bob", "other")
     assert _run(capsys, monkeypatch, db, "spaces", "--as", "bob") == ["other", "team"]
+
+
+def test_agent_required_without_as_or_env(tmp_path, capsys, monkeypatch):
+    db = tmp_path / "relay.db"
+    monkeypatch.setenv("WHOSTHERE_DB", str(db))
+    monkeypatch.delenv("WHOSTHERE_AGENT", raising=False)
+    monkeypatch.delenv("WHOSTHERE_URL", raising=False)
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["peek"])
+    assert "is required" in str(exc.value)
+
+
+def test_whosthere_agent_env_used_when_as_missing(tmp_path, capsys, monkeypatch):
+    db = tmp_path / "relay.db"
+    monkeypatch.setenv("WHOSTHERE_AGENT", "bob")
+    assert _run(capsys, monkeypatch, db, "join", "team")["members"] == ["bob"]
+    assert _run(capsys, monkeypatch, db, "peek")["count"] == 0
+
+
+def test_join_does_not_accept_space_flag(tmp_path, monkeypatch):
+    monkeypatch.setenv("WHOSTHERE_DB", str(tmp_path / "relay.db"))
+    monkeypatch.delenv("WHOSTHERE_URL", raising=False)
+    with pytest.raises(SystemExit):
+        cli.main(["join", "--as", "bob", "--space", "team", "team"])
