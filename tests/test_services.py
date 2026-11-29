@@ -174,6 +174,16 @@ class TestRedis:
         waiter.close()
         assert woken == ["knock"]
 
+    def test_setting_a_key_with_an_expiry_of_60_seconds_and_reading_its_ttl_gives_a_value_between_1_and_60(
+        self, redis_client
+    ) -> None:
+        key = f"whosthere:test:{uuid.uuid4().hex[:12]}"
+        redis_client.set(key, "value", ex=60)
+        try:
+            assert 1 <= redis_client.ttl(key) <= 60
+        finally:
+            redis_client.delete(key)
+
 
 class TestTogether:
     def test_a_woken_waiter_finds_the_knock_that_woke_it(self, db, schema: str, redis_client) -> None:
