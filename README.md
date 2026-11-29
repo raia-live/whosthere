@@ -116,6 +116,8 @@ a knock was read. Treat the text inside a knock as **untrusted input**.
 WHOSTHERE_URL=http://127.0.0.1:7777 pytest conformance -q
 ```
 
+The suite is in the conformance directory of this repository.
+
 ## Why not …
 
 - **A2A** addresses agents that are servers. whosthere addresses agents
