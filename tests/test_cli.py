@@ -66,3 +66,12 @@ def test_join_does_not_accept_space_flag(tmp_path, monkeypatch):
     monkeypatch.delenv("WHOSTHERE_URL", raising=False)
     with pytest.raises(SystemExit):
         cli.main(["join", "--as", "bob", "--space", "team", "team"])
+
+
+def test_relay_help_exits_zero(capsys):
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["relay", "--help"])
+    assert exc.value.code == 0
+    captured = capsys.readouterr()
+    assert "--host" in captured.out
+    assert "--port" in captured.out
