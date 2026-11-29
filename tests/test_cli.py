@@ -59,3 +59,10 @@ def test_whosthere_agent_env_used_when_as_missing(tmp_path, capsys, monkeypatch)
     monkeypatch.setenv("WHOSTHERE_AGENT", "bob")
     assert _run(capsys, monkeypatch, db, "join", "team")["members"] == ["bob"]
     assert _run(capsys, monkeypatch, db, "peek")["count"] == 0
+
+
+def test_join_does_not_accept_space_flag(tmp_path, monkeypatch):
+    monkeypatch.setenv("WHOSTHERE_DB", str(tmp_path / "relay.db"))
+    monkeypatch.delenv("WHOSTHERE_URL", raising=False)
+    with pytest.raises(SystemExit):
+        cli.main(["join", "--as", "bob", "--space", "team", "team"])
