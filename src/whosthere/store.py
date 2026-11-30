@@ -240,3 +240,4 @@ class Store:
                 return []
             with self.changed:
                 self.changed.wait(timeout=min(remaining, 1.0))
+# end of store
