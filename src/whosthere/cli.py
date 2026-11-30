@@ -40,6 +40,7 @@ def _print(obj: Any) -> None:
 
 
 def cmd_relay(args: argparse.Namespace) -> None:
+    """cmd_relay."""
     import uvicorn
 
     from .relay import build_app
@@ -52,33 +53,40 @@ def cmd_relay(args: argparse.Namespace) -> None:
 
 
 def cmd_mcp(_: argparse.Namespace) -> None:
+    """cmd_mcp."""
     from .mcp_server import main
 
     main()
 
 
 def cmd_join(args: argparse.Namespace) -> None:
+    """cmd_join."""
     _print(_client(args).join(args.space_name))
 
 
 def cmd_knock(args: argparse.Namespace) -> None:
+    """cmd_knock."""
     space = args.space or os.environ.get("WHOSTHERE_SPACE", "default")
     _print(_client(args).knock(space=space, to=args.to, text=args.text, kind=args.kind, thread=args.thread))
 
 
 def cmd_peek(args: argparse.Namespace) -> None:
+    """cmd_peek."""
     _print(_client(args).peek(space=args.space))
 
 
 def cmd_wait(args: argparse.Namespace) -> None:
+    """cmd_wait."""
     _print(_client(args).wait(space=args.space, timeout_s=args.timeout))
 
 
 def cmd_ack(args: argparse.Namespace) -> None:
+    """cmd_ack."""
     _print(_client(args).ack(args.cursor))
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """build_parser."""
     p = argparse.ArgumentParser(prog="whosthere", description="An inbox for agents.")
     p.add_argument("--url", help="relay base URL (default: WHOSTHERE_URL, else local SQLite)")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -127,6 +135,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> None:
+    """main."""
     args = build_parser().parse_args(argv)
     args.fn(args)
 
