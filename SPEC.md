@@ -200,3 +200,4 @@ behaviour.
   deliver.
 - **Email/Matrix/Slack** are human-first and heavier. whosthere is the
   minimum that makes "wait" work; bridges to those are expected and welcome.
+<!-- end of spec -->
