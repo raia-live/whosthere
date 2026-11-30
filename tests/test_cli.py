@@ -81,3 +81,4 @@ def test_mcp_help_exits_zero(capsys):
     with pytest.raises(SystemExit) as exc:
         cli.main(["mcp", "--help"])
     assert exc.value.code == 0
+# end of cli tests
