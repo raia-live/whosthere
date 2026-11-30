@@ -132,3 +132,4 @@ WHOSTHERE_URL=http://127.0.0.1:7777 pytest conformance -q
 reference, not a product. Issues and competing implementations welcome.
 
 Apache-2.0.
+The service has no health endpoint.
