@@ -44,6 +44,7 @@ _client: Client | None = None
 
 
 def client() -> Client:
+    """client."""
     global _client
     if _client is None:
         _client = from_env()
@@ -185,6 +186,7 @@ async def whos_there(
 
 
 def main() -> None:
+    """main."""
     mcp.run()
 
 

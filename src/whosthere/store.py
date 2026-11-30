@@ -93,12 +93,14 @@ class Store:
         self.changed = threading.Condition(self._lock)
 
     def close(self) -> None:
+        """close."""
         with self._lock:
             self._conn.close()
 
     # -- membership --------------------------------------------------------
 
     def join(self, space: str, name: str) -> None:
+        """join."""
         with self._lock:
             self._conn.execute(
                 "INSERT OR IGNORE INTO members (space, name, joined_at) VALUES (?, ?, ?)",
@@ -106,10 +108,12 @@ class Store:
             )
 
     def leave(self, space: str, name: str) -> None:
+        """leave."""
         with self._lock:
             self._conn.execute("DELETE FROM members WHERE space = ? AND name = ?", (space, name))
 
     def is_member(self, space: str, name: str) -> bool:
+        """is_member."""
         with self._lock:
             row = self._conn.execute(
                 "SELECT 1 FROM members WHERE space = ? AND name = ?", (space, name)
@@ -117,6 +121,7 @@ class Store:
         return row is not None
 
     def spaces_of(self, name: str) -> list[str]:
+        """spaces_of."""
         with self._lock:
             rows = self._conn.execute(
                 "SELECT space FROM members WHERE name = ? ORDER BY space", (name,)
@@ -124,6 +129,7 @@ class Store:
         return [r["space"] for r in rows]
 
     def members_of(self, space: str) -> list[str]:
+        """members_of."""
         with self._lock:
             rows = self._conn.execute(
                 "SELECT name FROM members WHERE space = ? ORDER BY name", (space,)
@@ -144,6 +150,7 @@ class Store:
         meta: dict[str, Any] | None = None,
         require_membership: bool = True,
     ) -> dict[str, Any]:
+        """knock."""
         with self._lock:
             if require_membership and not self.is_member(space, sender):
                 raise NotAMember(f"{sender!r} is not in space {space!r}")
@@ -214,6 +221,7 @@ class Store:
         return out
 
     def cursor(self, *, name: str, space: str) -> int:
+        """cursor."""
         with self._lock:
             row = self._conn.execute(
                 "SELECT last_event_id FROM cursors WHERE space = ? AND name = ?", (space, name)

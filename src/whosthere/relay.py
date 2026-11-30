@@ -46,6 +46,7 @@ accepts everything when ``WHOSTHERE_TOKEN`` is unset and requires
 
 
 def token_authorizer(token: str | None) -> Authorizer:
+    """token_authorizer."""
     def _auth(request: Request) -> str | None:
         if not token:
             return "local"
@@ -96,6 +97,7 @@ def build_app(
     authorize: Authorizer | None = None,
     open_membership: bool = True,
 ) -> Starlette:
+    """build_app."""
     store = store or Store(os.environ.get("WHOSTHERE_DB", ":memory:"))
     authorize = authorize or token_authorizer(os.environ.get("WHOSTHERE_TOKEN"))
     waiters: dict[str, int] = defaultdict(int)

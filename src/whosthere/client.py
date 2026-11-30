@@ -40,6 +40,7 @@ def parse_cursor(token: str) -> tuple[int, str | None]:
 def envelope(
     items: list[dict[str, Any]], *, space: str | None, timed_out: bool = False,
 ) -> dict[str, Any]:
+    """Build the standard read response envelope."""
     top = max((i["event_id"] for i in items), default=None)
     out: dict[str, Any] = {
         "items": items,
@@ -67,6 +68,7 @@ class Client(Protocol):
 
 
 def default_db_path() -> str:
+    """default_db_path."""
     return os.environ.get("WHOSTHERE_DB") or str(Path.home() / ".whosthere" / "relay.db")
 
 
@@ -92,33 +94,41 @@ class LocalClient:
             self._store = Store(db)
 
     def close(self) -> None:
+        """close."""
         self._store.close()
 
     def limits(self) -> dict[str, Any]:
+        """limits."""
         return {"max_wait_s": MAX_WAIT_S, "default_wait_s": DEFAULT_WAIT_S,
                 "max_text_bytes": MAX_TEXT_BYTES, "max_limit": MAX_LIMIT}
 
     def join(self, space: str) -> dict[str, Any]:
+        """join."""
         self._store.join(space, self.agent)
         return {"space": space, "agent": self.agent, "members": self._store.members_of(space)}
 
     def spaces(self) -> list[str]:
+        """spaces."""
         return self._store.spaces_of(self.agent)
 
     def knock(self, *, space: str, to: str, text: str, kind: str = "message",
               thread: int | None = None, meta: dict[str, Any] | None = None) -> dict[str, Any]:
+        """knock."""
         self._store.join(space, self.agent)
         return self._store.knock(space=space, sender=self.agent, recipient=to, text=text,
                                  kind=kind, thread=thread, meta=meta)
 
     def peek(self, *, space: str | None = None, limit: int = 50) -> dict[str, Any]:
+        """peek."""
         return envelope(self._store.inbox(name=self.agent, space=space, limit=limit), space=space)
 
     def wait(self, *, space: str | None = None, timeout_s: float = 240, limit: int = 50) -> dict[str, Any]:
+        """wait."""
         items = self._store.wait(name=self.agent, space=space, timeout_s=timeout_s, limit=limit)
         return envelope(items, space=space, timed_out=not items)
 
     def ack(self, cursor: str) -> dict[str, Any]:
+        """ack."""
         event_id, space = parse_cursor(cursor)
         return {"acknowledged": self._store.ack(name=self.agent, event_id=event_id, space=space),
                 "cursor": str(cursor)}
@@ -141,6 +151,7 @@ class RelayClient:
         self._client = httpx.Client(base_url=self.base_url, headers=headers, timeout=timeout)
 
     def close(self) -> None:
+        """close."""
         self._client.close()
 
     def __enter__(self) -> RelayClient:
@@ -152,16 +163,19 @@ class RelayClient:
     # -- protocol ------------------------------------------------------------
 
     def limits(self) -> dict[str, Any]:
+        """limits."""
         r = self._client.get("/v1/limits")
         r.raise_for_status()
         return r.json()
 
     def join(self, space: str) -> dict[str, Any]:
+        """join."""
         r = self._client.post("/v1/spaces/join", json={"space": space, "agent": self.agent})
         r.raise_for_status()
         return r.json()
 
     def spaces(self) -> list[str]:
+        """spaces."""
         r = self._client.get("/v1/spaces")
         r.raise_for_status()
         return r.json()["spaces"]
@@ -176,6 +190,7 @@ class RelayClient:
         thread: int | None = None,
         meta: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
+        """knock."""
         body: dict[str, Any] = {
             "space": space, "from": self.agent, "to": to, "text": text, "kind": kind,
         }
@@ -188,6 +203,7 @@ class RelayClient:
         return r.json()
 
     def peek(self, *, space: str | None = None, limit: int = 50) -> dict[str, Any]:
+        """peek."""
         params: dict[str, Any] = {"limit": limit}
         if space:
             params["space"] = space
