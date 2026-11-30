@@ -8,7 +8,7 @@ import time
 
 import pytest
 
-from whosthere import cli
+from whosthere import __version__, cli
 
 
 def _run(capsys, monkeypatch, db, *argv):
@@ -81,3 +81,12 @@ def test_mcp_help_exits_zero(capsys):
     with pytest.raises(SystemExit) as exc:
         cli.main(["mcp", "--help"])
     assert exc.value.code == 0
+
+
+def test_version(capsys):
+    with pytest.raises(SystemExit) as exc:
+        cli.main(["--version"])
+    assert exc.value.code == 0
+    captured = capsys.readouterr()
+    assert captured.out == f"whosthere {__version__}\n"
+    assert captured.err == ""
