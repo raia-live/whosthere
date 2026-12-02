@@ -44,6 +44,13 @@ def test_knock_from_the_cli(tmp_path, capsys, monkeypatch):
     assert (e["from"], e["to"], e["text"]) == ("alice", "bob", "hello")
 
 
+def test_spaces_from_the_cli(tmp_path, capsys, monkeypatch):
+    db = tmp_path / "relay.db"
+    _run(capsys, monkeypatch, db, "join", "--as", "bob", "team")
+    _run(capsys, monkeypatch, db, "join", "--as", "bob", "other")
+    assert _run(capsys, monkeypatch, db, "spaces", "--as", "bob") == ["other", "team"]
+
+
 def test_agent_required_without_as_or_env(tmp_path, capsys, monkeypatch):
     db = tmp_path / "relay.db"
     monkeypatch.setenv("WHOSTHERE_DB", str(db))
